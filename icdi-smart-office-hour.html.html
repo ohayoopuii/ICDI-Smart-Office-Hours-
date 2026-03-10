@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ICDI Smart Office Hours+</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root {
+  --navy:#08142e; --navy2:#0f2044; --navy3:#162d5a;
+  --teal:#00d4b8; --teal2:#00a896; --teal3:rgba(0,212,184,.12);
+  --amber:#f5a623; --rose:#ff6b7a; --green:#22d06e; --purple:#a78bfa;
+  --slate:#7a8ba8; --white:#eef2f8; --soft:#c8d3e3;
+  --glass:rgba(255,255,255,.04); --gb:rgba(0,212,184,.18);
+  --font:'IBM Plex Sans Thai',sans-serif; --mono:'Space Mono',monospace;
+  --r:12px; --r2:8px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:var(--font);background:var(--navy);color:var(--white);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;z-index:0;
+  background-image:linear-gradient(rgba(0,212,184,.03)1px,transparent 1px),linear-gradient(90deg,rgba(0,212,184,.03)1px,transparent 1px);
+  background-size:44px 44px;pointer-events:none;}
+.orb{position:fixed;border-radius:50%;filter:blur(100px);pointer-events:none;z-index:0;}
+.orb1{width:600px;height:600px;background:rgba(0,212,184,.06);top:-150px;right:-150px;}
+.orb2{width:400px;height:400px;background:rgba(167,139,250,.05);bottom:-100px;left:-100px;}
+
+/* ── LOGIN ── */
+#loginScreen{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%);}
+.login-box{background:var(--navy2);border:1px solid var(--gb);border-radius:20px;padding:48px 40px;width:420px;
+  box-shadow:0 40px 80px rgba(0,0,0,.5);}
+.login-logo{text-align:center;margin-bottom:32px;}
+.login-logo .chip{display:inline-block;background:var(--teal3);border:1px solid var(--teal);color:var(--teal);
+  font-family:var(--mono);font-size:9px;letter-spacing:3px;padding:4px 12px;border-radius:20px;margin-bottom:14px;}
+.login-logo h1{font-size:22px;font-weight:700;line-height:1.3;}
+.login-logo p{color:var(--slate);font-size:13px;margin-top:6px;}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:28px;}
+.role-btn{background:var(--glass);border:1px solid rgba(255,255,255,.08);border-radius:var(--r);
+  padding:16px 12px;cursor:pointer;text-align:center;transition:.2s;color:var(--soft);}
+.role-btn:hover,.role-btn.active{border-color:var(--teal);background:var(--teal3);color:var(--white);}
+.role-btn .icon{font-size:24px;margin-bottom:6px;}
+.role-btn .label{font-size:12px;font-weight:500;}
+.role-btn .label-en{font-size:10px;color:var(--slate);margin-top:2px;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 24px;border-radius:var(--r2);font-family:var(--font);font-weight:600;font-size:14px;
+  cursor:pointer;border:none;transition:.2s;}
+.btn-teal{background:var(--teal);color:var(--navy);width:100%;}
+.btn-teal:hover{background:var(--teal2);}
+.btn-outline{background:transparent;border:1px solid var(--gb);color:var(--teal);}
+.btn-outline:hover{background:var(--teal3);}
+.btn-rose{background:rgba(255,107,122,.15);border:1px solid var(--rose);color:var(--rose);}
+.btn-amber{background:rgba(245,166,35,.15);border:1px solid var(--amber);color:var(--amber);}
+.btn-green{background:rgba(34,208,110,.15);border:1px solid var(--green);color:var(--green);}
+.btn-sm{padding:7px 16px;font-size:12px;}
+
+/* ── MAIN LAYOUT ── */
+#mainApp{display:none;min-height:100vh;position:relative;z-index:1;}
+#mainApp.active{display:flex;}
+.sidebar{width:220px;flex-shrink:0;background:rgba(15,32,68,.95);
+  border-right:1px solid var(--gb);display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;backdrop-filter:blur(16px);}
+.sb-head{padding:22px 18px 18px;border-bottom:1px solid var(--gb);}
+.sb-head .chip{font-family:var(--mono);font-size:8px;letter-spacing:2px;color:var(--teal);margin-bottom:8px;}
+.sb-head h2{font-size:13px;font-weight:700;line-height:1.4;}
+.sb-user{padding:14px 18px;border-bottom:1px solid var(--gb);display:flex;align-items:center;gap:10px;}
+.avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:700;flex-shrink:0;}
+.sb-user .info .name{font-size:12px;font-weight:600;}
+.sb-user .info .role-tag{font-size:10px;color:var(--teal);font-family:var(--mono);}
+nav{flex:1;padding:12px 10px;overflow-y:auto;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r2);
+  cursor:pointer;margin-bottom:2px;transition:.2s;color:var(--slate);font-size:13px;}
+.nav-item:hover{background:var(--glass);color:var(--white);}
+.nav-item.active{background:var(--teal3);color:var(--teal);border-left:3px solid var(--teal);}
+.nav-item .ni{font-size:16px;width:20px;text-align:center;}
+.sb-footer{padding:14px 18px;border-top:1px solid var(--gb);}
+.logout-btn{background:none;border:none;color:var(--slate);font-family:var(--font);font-size:12px;
+  cursor:pointer;display:flex;align-items:center;gap:8px;}
+.logout-btn:hover{color:var(--rose);}
+
+/* ── CONTENT ── */
+.content{flex:1;overflow-y:auto;padding:28px;}
+.page{display:none;animation:fadeIn .3s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.page-header{margin-bottom:24px;}
+.page-header h1{font-size:22px;font-weight:700;}
+.page-header p{color:var(--slate);font-size:13px;margin-top:4px;}
+
+/* ── CARDS ── */
+.card{background:var(--navy2);border:1px solid var(--gb);border-radius:var(--r);padding:22px;}
+.card-sm{background:var(--navy2);border:1px solid var(--gb);border-radius:var(--r);padding:16px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+
+.stat-card{background:var(--navy2);border:1px solid var(--gb);border-radius:var(--r);padding:18px 20px;}
+.stat-card .label{font-size:11px;color:var(--slate);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+.stat-card .value{font-size:28px;font-weight:700;font-family:var(--mono);}
+.stat-card .sub{font-size:11px;color:var(--slate);margin-top:4px;}
+.stat-card .change{font-size:11px;margin-top:6px;}
+.change.up{color:var(--green);}
+.change.down{color:var(--rose);}
+
+/* ── STATUS BADGE ── */
+.status{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+.status::before{content:'';width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.status.available{background:rgba(34,208,110,.12);color:var(--green);border:1px solid rgba(34,208,110,.3);}
+.status.available::before{background:var(--green);box-shadow:0 0 6px var(--green);}
+.status.busy{background:rgba(245,166,35,.12);color:var(--amber);border:1px solid rgba(245,166,35,.3);}
+.status.busy::before{background:var(--amber);}
+.status.absent{background:rgba(255,107,122,.12);color:var(--rose);border:1px solid rgba(255,107,122,.3);}
+.status.absent::before{background:var(--rose);}
+.status.online{background:rgba(167,139,250,.12);color:var(--purple);border:1px solid rgba(167,139,250,.3);}
+.status.online::before{background:var(--purple);}
+
+/* ── TABLE ── */
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{text-align:left;padding:10px 14px;color:var(--slate);font-weight:500;font-size:11px;
+  text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--gb);}
+td{padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.04);}
+tr:hover td{background:var(--glass);}
+
+/* ── FORM ── */
+.form-group{margin-bottom:16px;}
+.form-group label{display:block;font-size:12px;color:var(--slate);margin-bottom:6px;font-weight:500;}
+input,select,textarea{width:100%;background:var(--navy3);border:1px solid var(--gb);
+  border-radius:var(--r2);padding:10px 14px;color:var(--white);font-family:var(--font);font-size:13px;
+  outline:none;transition:.2s;}
+input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal3);}
+select option{background:var(--navy2);}
+textarea{resize:vertical;min-height:80px;}
+
+/* ── LECTURER CARD ── */
+.lecturer-card{background:var(--navy2);border:1px solid var(--gb);border-radius:var(--r);
+  padding:20px;display:flex;gap:16px;align-items:flex-start;transition:.2s;cursor:pointer;}
+.lecturer-card:hover{border-color:rgba(0,212,184,.3);transform:translateY(-2px);}
+.lec-avatar{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;
+  justify-content:center;font-size:20px;flex-shrink:0;}
+.lec-info h3{font-size:14px;font-weight:700;margin-bottom:3px;}
+.lec-info .dept{font-size:11px;color:var(--slate);margin-bottom:8px;}
+.lec-info .office{font-size:11px;color:var(--teal);}
+.schedule-pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;}
+.pill{background:var(--navy3);border:1px solid var(--gb);border-radius:6px;
+  padding:3px 8px;font-size:10px;color:var(--soft);font-family:var(--mono);}
+
+/* ── CHECKIN ── */
+.checkin-panel{background:linear-gradient(135deg,var(--navy2),var(--navy3));
+  border:1px solid var(--gb);border-radius:16px;padding:28px;text-align:center;margin-bottom:20px;}
+.checkin-panel .big-time{font-family:var(--mono);font-size:42px;font-weight:700;color:var(--teal);margin:12px 0;}
+.checkin-panel .date-str{font-size:13px;color:var(--slate);}
+.checkin-btns{display:flex;gap:14px;justify-content:center;margin-top:20px;}
+.rfid-pulse{display:inline-flex;align-items:center;gap:8px;background:var(--teal3);
+  border:1px solid var(--teal);border-radius:20px;padding:6px 14px;
+  font-size:11px;color:var(--teal);font-family:var(--mono);margin-bottom:12px;}
+.pulse-dot{width:8px;height:8px;background:var(--teal);border-radius:50%;animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+
+/* ── QR MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;z-index:200;
+  background:rgba(0,0,0,.7);backdrop-filter:blur(4px);
+  align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--navy2);border:1px solid var(--gb);border-radius:20px;
+  padding:32px;width:360px;text-align:center;}
+.modal h3{font-size:18px;font-weight:700;margin-bottom:8px;}
+.modal p{font-size:13px;color:var(--slate);margin-bottom:24px;}
+#qrBox{display:flex;justify-content:center;margin-bottom:20px;}
+#qrBox canvas,#qrBox img{border-radius:12px;}
+
+/* ── HEATMAP ── */
+.heatmap-grid{display:grid;grid-template-columns:60px repeat(5,1fr);gap:3px;font-size:11px;}
+.hm-head{background:transparent;text-align:center;color:var(--slate);padding:6px 4px;font-weight:600;}
+.hm-time{color:var(--slate);padding:6px 4px;display:flex;align-items:center;font-family:var(--mono);font-size:10px;}
+.hm-cell{border-radius:4px;height:32px;display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:600;cursor:default;transition:.2s;}
+.hm-cell:hover{transform:scale(1.05);}
+
+/* ── MISC ── */
+.divider{height:1px;background:var(--gb);margin:20px 0;}
+.tag{display:inline-flex;align-items:center;background:var(--teal3);color:var(--teal);
+  border-radius:4px;padding:2px 8px;font-size:11px;font-weight:500;}
+.mt8{margin-top:8px;} .mt16{margin-top:16px;} .mt20{margin-top:20px;} .mb16{margin-bottom:16px;}
+.flex{display:flex;} .items-center{align-items:center;} .gap8{gap:8px;} .gap12{gap:12px;}
+.justify-between{justify-content:space-between;}
+.text-teal{color:var(--teal);} .text-slate{color:var(--slate);}
+.font-mono{font-family:var(--mono);}
+.fw7{font-weight:700;} .fs12{font-size:12px;} .fs13{font-size:13px;}
+
+/* Notification toast */
+.toast{position:fixed;top:20px;right:20px;z-index:300;background:var(--navy2);
+  border:1px solid var(--teal);border-radius:var(--r);padding:14px 20px;
+  font-size:13px;display:flex;align-items:center;gap:10px;
+  transform:translateX(120%);transition:.3s;max-width:320px;box-shadow:0 8px 32px rgba(0,0,0,.4);}
+.toast.show{transform:translateX(0);}
+.toast .ti{font-size:18px;}
+
+/* scrollbar */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--gb);border-radius:2px;}
+
+/* RESPONSIVE TWEAKS */
+@media(max-width:900px){.grid4{grid-template-columns:1fr 1fr;}.grid3{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span class="ti">✅</span><span id="toastMsg"></span></div>
+
+<!-- QR MODAL -->
+<div class="modal-overlay" id="qrModal">
+  <div class="modal">
+    <h3>🎫 QR Check-in</h3>
+    <p id="qrLabel">สแกนเพื่อยืนยันการนัดหมาย<br>Scan to confirm your appointment</p>
+    <div id="qrBox"></div>
+    <div id="qrStatus" style="margin-bottom:16px;"></div>
+    <button class="btn btn-teal" id="qrCheckinBtn" onclick="confirmQR()">✅ ยืนยันการเช็คอิน / Confirm Check-in</button>
+    <div style="margin-top:10px;"></div>
+    <button class="btn btn-outline btn-sm" onclick="closeModal()">ปิด / Close</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ LOGIN SCREEN ════════════════════════════════ -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="chip">ICDI HACKATHON 2026</div>
+      <h1>🎓 Smart Office Hours+</h1>
+      <p>ICDI Smart Work System · หญิงล้วน 2026</p>
+    </div>
+    <p style="font-size:12px;color:var(--slate);text-align:center;margin-bottom:14px;">
+      เลือกบทบาทเพื่อเข้าสู่ระบบ / Select your role to login
+    </p>
+    <div class="role-grid">
+      <div class="role-btn" onclick="selectRole('lecturer')" id="r-lecturer">
+        <div class="icon">👩‍🏫</div>
+        <div class="label">อาจารย์</div>
+        <div class="label-en">Lecturer</div>
+      </div>
+      <div class="role-btn" onclick="selectRole('student')" id="r-student">
+        <div class="icon">👩‍💻</div>
+        <div class="label">นักศึกษา</div>
+        <div class="label-en">Student</div>
+      </div>
+      <div class="role-btn" onclick="selectRole('admin')" id="r-admin">
+        <div class="icon">🛠️</div>
+        <div class="label">เจ้าหน้าที่</div>
+        <div class="label-en">Staff / Admin</div>
+      </div>
+      <div class="role-btn" onclick="selectRole('exec')" id="r-exec">
+        <div class="icon">📊</div>
+        <div class="label">ผู้บริหาร</div>
+        <div class="label-en">Executive</div>
+      </div>
+    </div>
+    <button class="btn btn-teal" onclick="doLogin()">เข้าสู่ระบบ / Login →</button>
+    <p style="font-size:10px;color:var(--slate);text-align:center;margin-top:14px;font-family:var(--mono);">
+      Prototype Demo · ICDI Innovation Hackathon 2026
+    </p>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ MAIN APP ════════════════════════════════ -->
+<div id="mainApp">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sb-head">
+      <div class="chip">ICDI SMART SYSTEM</div>
+      <h2>Office Hours+</h2>
+    </div>
+    <div class="sb-user" id="sbUser"></div>
+    <nav id="sideNav"></nav>
+    <div class="sb-footer">
+      <button class="logout-btn" onclick="logout()">🚪 ออกจากระบบ / Logout</button>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content" id="mainContent"></div>
+</div>
+
+<script>
+// ══════════════════════════════════
+// DATA STORE
+// ══════════════════════════════════
+let currentRole = null;
+let currentUser = null;
+
+const lecturers = [
+  { id:1, name:'ผศ.ดร.สมศรี มาลีวงศ์', nameEn:'Asst.Prof.Dr. Somsri Maleewong',
+    dept:'วิทยาการข้อมูล / Data Science', office:'ห้อง 301 / Room 301',
+    color:'#00d4b8', emoji:'👩‍🏫',
+    schedule:[{day:'จันทร์/Mon',time:'10:00–12:00'},{day:'พุธ/Wed',time:'13:00–15:00'},{day:'ศุกร์/Fri',time:'09:00–11:00'}],
+    status:'available', checkinTime:'08:45', checkoutTime:null,
+    consultTypes:['Academic Advising','Thesis','Course Issues','Internship'],
+    visits:32, totalHours:18 },
+  { id:2, name:'ดร.วรรณา ชัยศิริ', nameEn:'Dr. Wanna Chaisiri',
+    dept:'นวัตกรรมดิจิทัล / Digital Innovation', office:'ห้อง 205 / Room 205',
+    color:'#a78bfa', emoji:'👩‍💻',
+    schedule:[{day:'อังคาร/Tue',time:'09:00–11:00'},{day:'พฤหัส/Thu',time:'13:00–16:00'}],
+    status:'busy', checkinTime:'09:00', checkoutTime:null,
+    consultTypes:['Academic Advising','Thesis','Research'],
+    visits:25, totalHours:14 },
+  { id:3, name:'รศ.ดร.พิทักษ์ สุวรรณโณ', nameEn:'Assoc.Prof.Dr. Pitak Suwanno',
+    dept:'ปัญญาประดิษฐ์ / Artificial Intelligence', office:'ห้อง 408 / Room 408',
+    color:'#f5a623', emoji:'🧑‍🔬',
+    schedule:[{day:'จันทร์/Mon',time:'13:00–15:00'},{day:'พุธ/Wed',time:'10:00–12:00'},{day:'ศุกร์/Fri',time:'13:00–15:00'}],
+    status:'absent', checkinTime:null, checkoutTime:null,
+    consultTypes:['AI Research','Thesis','Course Issues'],
+    visits:18, totalHours:10 },
+  { id:4, name:'อ.ธันยพร ศรีวิชัยลำพันธ์', nameEn:'Lect. Thanyaporn Sriwichai',
+    dept:'ระบบสารสนเทศ / Information Systems', office:'ห้อง 112 / Room 112',
+    color:'#ff6b7a', emoji:'👩‍🎓',
+    schedule:[{day:'อังคาร/Tue',time:'13:00–15:00'},{day:'พฤหัส/Thu',time:'09:00–11:00'}],
+    status:'online', checkinTime:'08:30', checkoutTime:null,
+    consultTypes:['Academic Advising','Course Issues','Internship'],
+    visits:20, totalHours:12 },
+];
+
+const appointments = [
+  { id:1, studentName:'นายสมชาย ใจดี', studentId:'660112001', lecturerId:1,
+    date:'2026-03-12', time:'10:00', topic:'Thesis consultation', status:'confirmed', checkedIn:false },
+  { id:2, studentName:'นางสาวมาลี สุขใจ', studentId:'660112045', lecturerId:2,
+    date:'2026-03-11', time:'09:00', topic:'Academic advising', status:'confirmed', checkedIn:true },
+  { id:3, studentName:'นายธนพล รักดี', studentId:'660112078', lecturerId:1,
+    date:'2026-03-10', time:'10:30', topic:'Course issue', status:'noshow', checkedIn:false },
+  { id:4, studentName:'นางสาวพิมพ์ใจ ทองคำ', studentId:'660112033', lecturerId:3,
+    date:'2026-03-13', time:'13:00', topic:'Internship advice', status:'pending', checkedIn:false },
+];
+
+const presenceLogs = [
+  { lecturerId:1, date:'2026-03-09', checkin:'08:45', checkout:'17:00', hours:8.25 },
+  { lecturerId:1, date:'2026-03-08', checkin:'09:00', checkout:'16:30', hours:7.5 },
+  { lecturerId:2, date:'2026-03-09', checkin:'08:55', checkout:'16:45', hours:7.83 },
+  { lecturerId:3, date:'2026-03-09', checkin:null,    checkout:null,    hours:0 },
+  { lecturerId:4, date:'2026-03-09', checkin:'08:30', checkout:'17:30', hours:9.0 },
+];
+
+const roles = {
+  lecturer:{ label:'อาจารย์', labelEn:'Lecturer', emoji:'👩‍🏫', color:'#00d4b8',
+    nav:[{id:'lec-presence',label:'เช็คอิน RFID',labelEn:'RFID Check-in',icon:'📡'},
+         {id:'lec-schedule',label:'ตารางเวลา',labelEn:'Office Hours',icon:'🗓️'},
+         {id:'lec-appointments',label:'นัดหมาย',labelEn:'Appointments',icon:'📋'}] },
+  student:{ label:'นักศึกษา', labelEn:'Student', emoji:'👩‍💻', color:'#a78bfa',
+    nav:[{id:'stu-lecturers',label:'ค้นหาอาจารย์',labelEn:'Find Lecturer',icon:'🔍'},
+         {id:'stu-book',label:'จองคิวปรึกษา',labelEn:'Book Appointment',icon:'📅'},
+         {id:'stu-my-apts',label:'นัดหมายของฉัน',labelEn:'My Appointments',icon:'🗂️'}] },
+  admin:{ label:'เจ้าหน้าที่', labelEn:'Staff/Admin', emoji:'🛠️', color:'#f5a623',
+    nav:[{id:'adm-overview',label:'ภาพรวม',labelEn:'Overview',icon:'🏠'},
+         {id:'adm-lecturers',label:'จัดการอาจารย์',labelEn:'Manage Lecturers',icon:'👥'},
+         {id:'adm-appointments',label:'นัดหมายทั้งหมด',labelEn:'All Appointments',icon:'📋'}] },
+  exec:{ label:'ผู้บริหาร', labelEn:'Executive', emoji:'📊', color:'#22d06e',
+    nav:[{id:'exec-dashboard',label:'Dashboard',labelEn:'Dashboard',icon:'📊'},
+         {id:'exec-kpi',label:'KPI & รายงาน',labelEn:'KPIs & Reports',icon:'📈'},
+         {id:'exec-presence',label:'การปฏิบัติงาน',labelEn:'Presence Report',icon:'🕐'}] },
+};
+
+// ══════════════════════════════════
+// CLOCK
+// ══════════════════════════════════
+function updateClock(){
+  const el = document.getElementById('liveClock');
+  if(!el) return;
+  const now = new Date();
+  el.textContent = now.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+setInterval(updateClock, 1000);
+
+// ══════════════════════════════════
+// LOGIN
+// ══════════════════════════════════
+function selectRole(role){
+  document.querySelectorAll('.role-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('r-'+role).classList.add('active');
+  currentRole = role;
+}
+function doLogin(){
+  if(!currentRole){ showToast('⚠️ กรุณาเลือกบทบาทก่อน / Please select a role'); return; }
+  const r = roles[currentRole];
+  currentUser = { role:currentRole, name: currentRole==='lecturer'?lecturers[0].name:
+    currentRole==='student'?'นักศึกษา ตัวอย่าง':'ผู้ดูแลระบบ', ...r };
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('mainApp').classList.add('active');
+  buildSidebar();
+  showFirstPage();
+}
+function logout(){
+  currentRole=null; currentUser=null;
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('mainApp').classList.remove('active');
+  document.getElementById('mainContent').innerHTML='';
+  document.querySelectorAll('.role-btn').forEach(b=>b.classList.remove('active'));
+}
+
+// ══════════════════════════════════
+// SIDEBAR
+// ══════════════════════════════════
+function buildSidebar(){
+  const r = roles[currentRole];
+  document.getElementById('sbUser').innerHTML=`
+    <div class="avatar" style="background:${r.color}22;color:${r.color}">${r.emoji}</div>
+    <div class="info"><div class="name">${currentRole==='lecturer'?lecturers[0].name:currentUser.name}</div>
+    <div class="role-tag">${r.labelEn}</div></div>`;
+  let html='';
+  r.nav.forEach(n=>{
+    html+=`<div class="nav-item" id="nav-${n.id}" onclick="navigate('${n.id}')">
+      <span class="ni">${n.icon}</span>
+      <div><div style="font-size:12px;font-weight:600">${n.label}</div>
+      <div style="font-size:10px;color:var(--slate)">${n.labelEn}</div></div>
+    </div>`;
+  });
+  document.getElementById('sideNav').innerHTML=html;
+}
+function showFirstPage(){
+  navigate(roles[currentRole].nav[0].id);
+}
+function navigate(pageId){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const ni = document.getElementById('nav-'+pageId);
+  if(ni) ni.classList.add('active');
+  renderPage(pageId);
+}
+
+// ══════════════════════════════════
+// PAGE ROUTER
+// ══════════════════════════════════
+function renderPage(id){
+  const c = document.getElementById('mainContent');
+  switch(id){
+    case 'lec-presence':    c.innerHTML=lecPresencePage(); break;
+    case 'lec-schedule':    c.innerHTML=lecSchedulePage(); break;
+    case 'lec-appointments':c.innerHTML=lecAppointmentsPage(); break;
+    case 'stu-lecturers':   c.innerHTML=stuLecturersPage(); break;
+    case 'stu-book':        c.innerHTML=stuBookPage(); break;
+    case 'stu-my-apts':     c.innerHTML=stuMyAppointmentsPage(); break;
+    case 'adm-overview':    c.innerHTML=admOverviewPage(); break;
+    case 'adm-lecturers':   c.innerHTML=admLecturersPage(); break;
+    case 'adm-appointments':c.innerHTML=admAppointmentsPage(); break;
+    case 'exec-dashboard':  c.innerHTML=execDashboardPage(); break;
+    case 'exec-kpi':        c.innerHTML=execKpiPage(); break;
+    case 'exec-presence':   c.innerHTML=execPresencePage(); break;
+  }
+  // post-render hooks
+  if(id==='lec-presence') updateClock();
+  if(id==='exec-dashboard') setTimeout(drawExecCharts,100);
+  if(id==='exec-kpi') setTimeout(drawKpiCharts,100);
+}
+
+// ══════════════════════════════════
+// LECTURER PAGES
+// ══════════════════════════════════
+let lecStatus = 'available';
+let lecCheckedIn = true;
+let lecCheckinTime = '08:45';
+
+function lecPresencePage(){
+  const statusMap={available:{label:'อยู่ในออฟฟิศ / Available',cls:'available'},
+    busy:{label:'ประชุม / In Meeting',cls:'busy'},
+    absent:{label:'ไม่อยู่ / Not Available',cls:'absent'},
+    online:{label:'ออนไลน์ / Online',cls:'online'},
+    outside:{label:'นอกสถานที่ / Outside Campus',cls:'busy'}};
+  return `
+  <div class="page-header">
+    <h1>📡 RFID Check-in · การเช็คอินเข้าออฟฟิศ</h1>
+    <p>จำลองระบบ RFID — กดปุ่มเพื่อบันทึกการเข้า-ออก / RFID Simulation — Press button to record presence</p>
+  </div>
+  <div class="checkin-panel">
+    <div class="rfid-pulse"><div class="pulse-dot"></div>RFID SENSOR ACTIVE</div>
+    <div class="date-str" id="liveDateStr">${new Date().toLocaleDateString('th-TH',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</div>
+    <div class="big-time" id="liveClock">--:--:--</div>
+    <div id="checkinStatus" style="margin-bottom:8px;">
+      ${lecCheckedIn?`<span class="status available">✅ เช็คอินแล้วเมื่อ ${lecCheckinTime}</span>`:'<span class="status absent">❌ ยังไม่ได้เช็คอิน</span>'}
+    </div>
+    <div class="checkin-btns">
+      <button class="btn btn-green" onclick="doCheckin()">🟢 Check-in (เข้าอาคาร)</button>
+      <button class="btn btn-rose" onclick="doCheckout()">🔴 Check-out (ออกอาคาร)</button>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div style="font-size:13px;font-weight:600;margin-bottom:14px;">🔄 อัปเดตสถานะ / Update Status</div>
+      <div class="form-group">
+        <label>สถานะปัจจุบัน / Current Status</label>
+        <select id="lecStatusSelect" onchange="updateLecStatus()">
+          <option value="available">🟢 อยู่ในออฟฟิศ / Available</option>
+          <option value="busy">🟡 ประชุม / In Meeting</option>
+          <option value="online">🟣 ปรึกษาออนไลน์ / Online Consultation</option>
+          <option value="outside">🟠 นอกสถานที่ / Outside Campus</option>
+          <option value="absent">🔴 ไม่อยู่ / Not Available</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>หมายเหตุ / Remark</label>
+        <input type="text" placeholder="เช่น ติดประชุม จนถึง 14:00 / e.g. In meeting until 14:00">
+      </div>
+      <button class="btn btn-teal btn-sm" onclick="showToast('✅ อัปเดตสถานะเรียบร้อย / Status updated')">บันทึก / Save</button>
+    </div>
+    <div class="card">
+      <div style="font-size:13px;font-weight:600;margin-bottom:14px;">📊 สถิติวันนี้ / Today's Stats</div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="flex justify-between items-center">
+          <span class="text-slate fs12">เวลาเข้า / Check-in</span>
+          <span class="font-mono" style="color:var(--green);font-size:14px;">${lecCheckinTime || '--:--'}</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="text-slate fs12">เวลาออก / Check-out</span>
+          <span class="font-mono" style="color:var(--rose);font-size:14px;" id="checkoutDisplay">--:--</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="text-slate fs12">ชั่วโมงปฏิบัติงาน / Hours</span>
+          <span class="font-mono fw7" style="color:var(--teal);font-size:16px;" id="hoursDisplay">-</span>
+        </div>
+        <div class="divider"></div>
+        <div class="flex justify-between items-center">
+          <span class="text-slate fs12">นัดหมายวันนี้ / Appointments</span>
+          <span class="fw7" style="color:var(--amber);">3 รายการ</span>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function doCheckin(){
+  lecCheckedIn=true;
+  const now=new Date();
+  lecCheckinTime=now.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+  showToast('🟢 เช็คอินเรียบร้อย! / Checked in successfully');
+  navigate('lec-presence');
+}
+function doCheckout(){
+  lecCheckedIn=false;
+  const now=new Date();
+  showToast('🔴 เช็คเอ้าท์เรียบร้อย! / Checked out');
+  navigate('lec-presence');
+}
+function updateLecStatus(){
+  showToast('✅ อัปเดตสถานะแล้ว / Status updated');
+}
+
+function lecSchedulePage(){
+  return `
+  <div class="page-header">
+    <h1>🗓️ ตาราง Office Hours ของฉัน</h1>
+    <p>กำหนดและจัดการตารางเวลาออฟฟิศ / Manage your office hour schedule</p>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div style="font-size:13px;font-weight:700;margin-bottom:18px;">📅 ตารางปัจจุบัน / Current Schedule</div>
+      ${lecturers[0].schedule.map(s=>`
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--gb);">
+        <div><div style="font-size:13px;font-weight:600">${s.day}</div>
+        <div style="font-family:var(--mono);font-size:12px;color:var(--teal)">${s.time}</div></div>
+        <button class="btn btn-outline btn-sm" onclick="showToast('✏️ แก้ไขตาราง / Edit schedule')">✏️ แก้ไข</button>
+      </div>`).join('')}
+      <button class="btn btn-teal mt16 btn-sm" onclick="showToast('➕ เพิ่มตารางใหม่ / New schedule added')">+ เพิ่มช่วงเวลา</button>
+    </div>
+    <div class="card">
+      <div style="font-size:13px;font-weight:700;margin-bottom:18px;">➕ เพิ่ม / แก้ไขตาราง</div>
+      <div class="form-group"><label>วัน / Day</label>
+        <select><option>จันทร์ / Monday</option><option>อังคาร / Tuesday</option>
+        <option>พุธ / Wednesday</option><option>พฤหัสบดี / Thursday</option><option>ศุกร์ / Friday</option></select>
+      </div>
+      <div class="grid2">
+        <div class="form-group"><label>เวลาเริ่ม / Start</label><input type="time" value="09:00"></div>
+        <div class="form-group"><label>เวลาสิ้นสุด / End</label><input type="time" value="11:00"></div>
+      </div>
+      <div class="form-group"><label>ประเภทการปรึกษา / Consultation Type</label>
+        <select><option>Academic Advising</option><option>Thesis Consultation</option>
+        <option>Course Issues</option><option>Internship Guidance</option></select>
+      </div>
+      <div class="form-group"><label>สถานที่ / Location</label>
+        <input type="text" placeholder="ห้อง 301 / Room 301" value="ห้อง 301 / Room 301"></div>
+      <button class="btn btn-teal" onclick="showToast('✅ บันทึกตารางเรียบร้อย / Schedule saved')">💾 บันทึก / Save</button>
+    </div>
+  </div>`;
+}
+
+function lecAppointmentsPage(){
+  const myApts = appointments.filter(a=>a.lecturerId===1);
+  return `
+  <div class="page-header">
+    <h1>📋 นัดหมายของฉัน / My Appointments</h1>
+    <p>รายการนักศึกษาที่นัดหมายปรึกษา / Students who have booked consultations</p>
+  </div>
+  <div class="card">
+    <table>
+      <thead><tr>
+        <th>นักศึกษา / Student</th><th>วันที่ / Date</th><th>เวลา / Time</th>
+        <th>หัวข้อ / Topic</th><th>สถานะ / Status</th><th>QR</th>
+      </tr></thead>
+      <tbody>
+      ${myApts.map(a=>`
+        <tr>
+          <td><div style="font-weight:600;font-size:13px">${a.studentName}</div>
+          <div style="font-size:11px;color:var(--slate);font-family:var(--mono)">${a.studentId}</div></td>
+          <td style="font-family:var(--mono);font-size:12px">${a.date}</td>
+          <td style="font-family:var(--mono);font-size:13px;color:var(--teal)">${a.time}</td>
+          <td style="font-size:12px">${a.topic}</td>
+          <td>${aptStatusBadge(a)}</td>
+          <td><button class="btn btn-outline btn-sm" onclick="openQR(${a.id})">🎫 QR</button></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+// ══════════════════════════════════
+// STUDENT PAGES
+// ══════════════════════════════════
+function stuLecturersPage(){
+  return `
+  <div class="page-header">
+    <h1>🔍 ค้นหาอาจารย์ / Find Lecturer</h1>
+    <p>ดูตารางและสถานะอาจารย์แบบเรียลไทม์ / Real-time lecturer availability</p>
+  </div>
+  <div class="form-group mb16">
+    <input type="text" placeholder="🔍 ค้นหาชื่ออาจารย์หรือสาขา / Search by name or department..." oninput="filterLecturers(this.value)">
+  </div>
+  <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+    <span style="font-size:11px;color:var(--slate);align-self:center">Filter:</span>
+    <button class="btn btn-green btn-sm" onclick="showToast('🟢 แสดงเฉพาะ Available')">🟢 Available</button>
+    <button class="btn btn-amber btn-sm" onclick="showToast('🟡 แสดงเฉพาะ Busy')">🟡 Busy</button>
+    <button class="btn btn-outline btn-sm" onclick="showToast('ทั้งหมด')">ทั้งหมด / All</button>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px;" id="lecturerList">
+    ${lecturers.map(l=>`
+    <div class="lecturer-card" onclick="showLecDetail(${l.id})">
+      <div class="lec-avatar" style="background:${l.color}22;color:${l.color}">${l.emoji}</div>
+      <div class="lec-info" style="flex:1">
+        <h3>${l.name}</h3>
+        <div class="dept">${l.dept}</div>
+        <div class="office">📍 ${l.office}</div>
+        <div class="schedule-pills mt8">
+          ${l.schedule.map(s=>`<span class="pill">${s.day} ${s.time}</span>`).join('')}
+        </div>
+      </div>
+      <div style="text-align:right;display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+        <span class="status ${l.status}">${statusLabel(l.status)}</span>
+        ${l.checkinTime?`<span style="font-size:10px;color:var(--slate);font-family:var(--mono)">เข้า ${l.checkinTime}</span>`:''}
+        <button class="btn btn-teal btn-sm" onclick="event.stopPropagation();navigate('stu-book')">📅 จอง</button>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+
+function filterLecturers(q){
+  const cards = document.querySelectorAll('.lecturer-card');
+  cards.forEach(c=>{ c.style.display = c.textContent.toLowerCase().includes(q.toLowerCase())?'':'none'; });
+}
+
+function stuBookPage(){
+  const today = new Date().toISOString().split('T')[0];
+  return `
+  <div class="page-header">
+    <h1>📅 จองคิวปรึกษา / Book Appointment</h1>
+    <p>เลือกอาจารย์และช่วงเวลาที่ต้องการ / Select lecturer and preferred time slot</p>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div style="font-size:13px;font-weight:700;margin-bottom:18px;">📋 แบบฟอร์มจอง / Booking Form</div>
+      <div class="form-group"><label>ชื่อนักศึกษา / Student Name</label>
+        <input type="text" placeholder="ชื่อ-นามสกุล" value="นักศึกษา ตัวอย่าง"></div>
+      <div class="form-group"><label>รหัสนักศึกษา / Student ID</label>
+        <input type="text" placeholder="660112XXX" value="660112099"></div>
+      <div class="form-group"><label>อาจารย์ / Lecturer</label>
+        <select id="bookLecSelect" onchange="updateBookSlots()">
+          ${lecturers.map(l=>`<option value="${l.id}">${l.name}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group"><label>วันที่ / Date</label>
+        <input type="date" value="${today}" min="${today}"></div>
+      <div class="form-group"><label>ช่วงเวลา / Time Slot</label>
+        <select>
+          <option>10:00 – 10:30</option><option>10:30 – 11:00</option>
+          <option>11:00 – 11:30</option><option>13:00 – 13:30</option>
+          <option>13:30 – 14:00</option>
+        </select>
+      </div>
+      <div class="form-group"><label>หัวข้อการปรึกษา / Consultation Topic</label>
+        <select>
+          <option>Academic Advising</option><option>Thesis Consultation</option>
+          <option>Course Issue</option><option>Internship Guidance</option><option>Research</option>
+        </select>
+      </div>
+      <div class="form-group"><label>รายละเอียดเพิ่มเติม / Additional Details</label>
+        <textarea placeholder="อธิบายสั้นๆ ว่าต้องการปรึกษาเรื่องอะไร..."></textarea>
+      </div>
+      <button class="btn btn-teal" onclick="submitBooking()">📅 ยืนยันการจอง / Confirm Booking</button>
+    </div>
+    <div>
+      <div class="card mb16">
+        <div style="font-size:13px;font-weight:700;margin-bottom:14px;">📊 สถานะอาจารย์ที่เลือก</div>
+        <div class="lecturer-card" style="cursor:default;border:none;padding:0;background:transparent;">
+          <div class="lec-avatar" style="background:#00d4b822;color:#00d4b8">👩‍🏫</div>
+          <div class="lec-info">
+            <h3 style="font-size:13px">${lecturers[0].name}</h3>
+            <div class="dept">${lecturers[0].dept}</div>
+            <span class="status available mt8">🟢 Available</span>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div style="font-size:12px;color:var(--slate);margin-bottom:8px;">ตาราง Office Hours:</div>
+        ${lecturers[0].schedule.map(s=>`
+        <div class="flex justify-between" style="padding:6px 0;border-bottom:1px solid var(--gb);">
+          <span class="fs12">${s.day}</span>
+          <span class="font-mono" style="color:var(--teal);font-size:11px">${s.time}</span>
+        </div>`).join('')}
+      </div>
+      <div class="card">
+        <div style="font-size:13px;font-weight:700;margin-bottom:14px;">ℹ️ นโยบาย PDPA</div>
+        <p style="font-size:12px;color:var(--slate);line-height:1.7;">
+          ระบบนี้ไม่เปิดเผยข้อมูลส่วนบุคคลของอาจารย์ เช่น เบอร์โทรศัพท์ หรืออีเมลส่วนตัว
+          ตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล (PDPA) 
+          <br><br>
+          <em>This system protects lecturer personal data in compliance with PDPA regulations.</em>
+        </p>
+      </div>
+    </div>
+  </div>`;
+}
+
+function submitBooking(){
+  showToast('✅ จองสำเร็จ! ตรวจสอบนัดหมายของคุณ / Booking confirmed!');
+  setTimeout(()=>navigate('stu-my-apts'),1200);
+}
+
+function stuMyAppointmentsPage(){
+  const myApts = appointments.filter(a=>a.studentId==='660112001' || true).slice(0,3);
+  return `
+  <div class="page-header">
+    <h1>🗂️ นัดหมายของฉัน / My Appointments</h1>
+    <p>รายการนัดหมายปรึกษาทั้งหมด / All your consultation appointments</p>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px;">
+    ${appointments.map(a=>{
+      const lec=lecturers.find(l=>l.id===a.lecturerId);
+      return `
+      <div class="card" style="display:flex;align-items:center;gap:16px;">
+        <div class="lec-avatar" style="background:${lec.color}22;color:${lec.color}">${lec.emoji}</div>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:14px">${lec.name}</div>
+          <div style="font-size:12px;color:var(--slate)">${a.topic}</div>
+          <div style="font-family:var(--mono);font-size:11px;color:var(--teal);margin-top:4px">
+            📅 ${a.date} ⏰ ${a.time}</div>
+        </div>
+        <div style="text-align:right;display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+          ${aptStatusBadge(a)}
+          ${a.status==='confirmed'&&!a.checkedIn?`<button class="btn btn-teal btn-sm" onclick="openQR(${a.id})">🎫 QR Check-in</button>`:''}
+          ${a.checkedIn?`<span style="font-size:11px;color:var(--green)">✅ เช็คอินแล้ว</span>`:''}
+        </div>
+      </div>`}).join('')}
+  </div>`;
+}
+
+// ══════════════════════════════════
+// ADMIN PAGES
+// ══════════════════════════════════
+function admOverviewPage(){
+  const total = appointments.length;
+  const confirmed = appointments.filter(a=>a.status==='confirmed'||a.status==='noshow').length;
+  const noshow = appointments.filter(a=>a.status==='noshow').length;
+  const checkedIn = appointments.filter(a=>a.checkedIn).length;
+  return `
+  <div class="page-header">
+    <h1>🏠 ภาพรวมระบบ / System Overview</h1>
+    <p>ข้อมูลสรุปทั้งหมดของวันนี้ / Today's summary dashboard</p>
+  </div>
+  <div class="grid4 mb16">
+    <div class="stat-card">
+      <div class="label">อาจารย์ทั้งหมด / Total Lecturers</div>
+      <div class="value" style="color:var(--teal)">${lecturers.length}</div>
+      <div class="sub">สังกัด ICDI</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">อยู่ในออฟฟิศ / Present Today</div>
+      <div class="value" style="color:var(--green)">${lecturers.filter(l=>l.checkinTime).length}</div>
+      <div class="change up">↑ 75% attendance</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">นัดหมายวันนี้ / Appointments</div>
+      <div class="value" style="color:var(--amber)">${total}</div>
+      <div class="sub">${checkedIn} ยืนยันแล้ว</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">No-show Rate</div>
+      <div class="value" style="color:var(--rose)">${Math.round(noshow/total*100)}%</div>
+      <div class="change down">↑ 2% from last week</div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div style="font-size:13px;font-weight:700;margin-bottom:14px;">👥 สถานะอาจารย์ Real-time</div>
+      ${lecturers.map(l=>`
+      <div class="flex items-center justify-between" style="padding:10px 0;border-bottom:1px solid var(--gb);">
+        <div class="flex items-center gap8">
+          <div class="lec-avatar" style="width:32px;height:32px;font-size:14px;background:${l.color}22;color:${l.color}">${l.emoji}</div>
+          <div><div style="font-size:12px;font-weight:600">${l.name}</div>
+          <div style="font-size:10px;color:var(--slate)">${l.office}</div></div>
+        </div>
+        <span class="status ${l.status}">${statusLabel(l.status)}</span>
+      </div>`).join('')}
+    </div>
+    <div class="card">
+      <div style="font-size:13px;font-weight:700;margin-bottom:14px;">📋 นัดหมายล่าสุด / Recent Appointments</div>
+      ${appointments.slice(0,4).map(a=>{
+        const lec=lecturers.find(l=>l.id===a.lecturerId);
+        return `<div style="padding:8px 0;border-bottom:1px solid var(--gb);">
+          <div class="flex justify-between items-center">
+            <div style="font-size:12px;font-weight:600">${a.studentName}</div>
+            ${aptStatusBadge(a)}
+          </div>
+          <div style="font-size:11px;color:var(--slate)">${lec.name} · ${a.time} · ${a.topic}</div>
+        </div>`;}).join('')}
+    </div>
+  </div>`;
+}
+
+function admLecturersPage(){
+  return `
+  <div class="page-header">
+    <h1>👥 จัดการอาจารย์ / Manage Lecturers</h1>
+    <p>ข้อมูลและสถานะอาจารย์ทั้งหมด / All lecturer information and status</p>
+  </div>
+  <div style="display:flex;justify-content:flex-end;margin-bottom:14px;">
+    <button class="btn btn-teal btn-sm" onclick="showToast('➕ เพิ่มอาจารย์ใหม่ / Add new lecturer')">+ เพิ่มอาจารย์</button>
+  </div>
+  <div class="card">
+    <table>
+      <thead><tr>
+        <th>อาจารย์ / Lecturer</th><th>สาขา / Dept</th><th>ห้อง / Office</th>
+        <th>สถานะ / Status</th><th>เช็คอิน / Check-in</th><th>ชั่วโมง / Hours</th><th>จัดการ</th>
+      </tr></thead>
+      <tbody>
+      ${lecturers.map(l=>`
+      <tr>
+        <td><div class="flex items-center gap8">
+          <div class="lec-avatar" style="width:30px;height:30px;font-size:12px;background:${l.color}22;color:${l.color}">${l.emoji}</div>
+          <div><div style="font-weight:600;font-size:13px">${l.name}</div>
+          <div style="font-size:10px;color:var(--slate)">${l.nameEn}</div></div>
+        </div></td>
+        <td style="font-size:12px;color:var(--slate)">${l.dept.split('/')[1]||l.dept}</td>
+        <td style="font-size:12px;font-family:var(--mono);color:var(--teal)">${l.office.split('/')[0]}</td>
+        <td><span class="status ${l.status}">${statusLabel(l.status)}</span></td>
+        <td style="font-family:var(--mono);font-size:12px;color:var(--green)">${l.checkinTime||'–'}</td>
+        <td style="font-family:var(--mono);font-size:13px;font-weight:700;color:var(--white)">${l.totalHours}h</td>
+        <td><button class="btn btn-outline btn-sm" onclick="showToast('✏️ แก้ไขข้อมูล / Edit info')">✏️</button></td>
+      </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function admAppointmentsPage(){
+  return `
+  <div class="page-header">
+    <h1>📋 นัดหมายทั้งหมด / All Appointments</h1>
+    <p>รายการนัดหมายทั้งหมดในระบบ / All appointments in the system</p>
+  </div>
+  <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+    <button class="btn btn-outline btn-sm">ทั้งหมด / All (${appointments.length})</button>
+    <button class="btn btn-green btn-sm">Confirmed (${appointments.filter(a=>a.status==='confirmed').length})</button>
+    <button class="btn btn-rose btn-sm">No-show (${appointments.filter(a=>a.status==='noshow').length})</button>
+    <button class="btn btn-amber btn-sm">Pending (${appointments.filter(a=>a.status==='pending').length})</button>
+  </div>
+  <div class="card">
+    <table>
+      <thead><tr>
+        <th>นักศึกษา</th><th>รหัส</th><th>อาจารย์</th><th>วันที่</th><th>เวลา</th><th>หัวข้อ</th><th>สถานะ</th><th>QR</th>
+      </tr></thead>
+      <tbody>
+      ${appointments.map(a=>{
+        const lec=lecturers.find(l=>l.id===a.lecturerId);
+        return `<tr>
+          <td style="font-weight:600;font-size:13px">${a.studentName}</td>
+          <td style="font-family:var(--mono);font-size:11px;color:var(--slate)">${a.studentId}</td>
+          <td style="font-size:12px">${lec.name}</td>
+          <td style="font-family:var(--mono);font-size:11px">${a.date}</td>
+          <td style="font-family:var(--mono);color:var(--teal)">${a.time}</td>
+          <td style="font-size:12px">${a.topic}</td>
+          <td>${aptStatusBadge(a)}</td>
+          <td><button class="btn btn-outline btn-sm" onclick="openQR(${a.id})">🎫</button></td>
+        </tr>`;}).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+// ══════════════════════════════════
+// EXECUTIVE PAGES
+// ══════════════════════════════════
+function execDashboardPage(){
+  return `
+  <div class="page-header">
+    <h1>📊 Executive Dashboard</h1>
+    <p>ภาพรวมเชิงบริหาร / Management analytics overview · ${new Date().toLocaleDateString('th-TH',{month:'long',year:'numeric'})}</p>
+  </div>
+  <div class="grid4 mb16">
+    <div class="stat-card" style="border-color:rgba(0,212,184,.3)">
+      <div class="label">Office Hour Accuracy</div>
+      <div class="value" style="color:var(--teal)">87%</div>
+      <div class="change up">↑ 12% vs last month</div>
+    </div>
+    <div class="stat-card" style="border-color:rgba(34,208,110,.3)">
+      <div class="label">Total Consultations</div>
+      <div class="value" style="color:var(--green)">95</div>
+      <div class="sub">เดือนนี้ / This month</div>
+    </div>
+    <div class="stat-card" style="border-color:rgba(245,166,35,.3)">
+      <div class="label">No-show Rate</div>
+      <div class="value" style="color:var(--amber)">18%</div>
+      <div class="change up">↓ 5% improved</div>
+    </div>
+    <div class="stat-card" style="border-color:rgba(167,139,250,.3)">
+      <div class="label">Avg Presence Hours</div>
+      <div class="value" style="color:var(--purple)">7.2h</div>
+      <div class="sub">ต่อวัน / per day</div>
+    </div>
+  </div>
+  <div class="grid2 mb16">
+    <div class="card">
+      <div style="font-size:13px;font-weight:700;margin-bottom:16px;">📈 จำนวนนัดหมายต่ออาจารย์ / Consultations per Lecturer</div>
+      <canvas id="barChart" height="200"></canvas>
+    </div>
+    <div class="card">
+      <div style="font-size:13px;font-weight:700;margin-bottom:16px;">🕐 Office Hour Accuracy Rate</div>
+      <canvas id="radarChart" height="200"></canvas>
+    </div>
+  </div>
+  <div class="card">
+    <div style="font-size:13px;font-weight:700;margin-bottom:16px;">🔥 Heatmap – ช่วงเวลาที่นักศึกษามาปรึกษามากที่สุด</div>
+    ${buildHeatmap()}
+  </div>`;
+}
+
+function buildHeatmap(){
+  const days=['จันทร์','อังคาร','พุธ','พฤหัส','ศุกร์'];
+  const times=['09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00'];
+  const data=[[3,5,8,2,4],[7,3,9,5,6],[5,8,4,7,3],[1,2,1,0,1],[8,6,9,7,5],[6,4,7,5,8],[4,3,5,4,2],[2,1,3,2,1]];
+  let html=`<div class="heatmap-grid">
+    <div class="hm-head"></div>
+    ${days.map(d=>`<div class="hm-head">${d}</div>`).join('')}`;
+  times.forEach((t,ti)=>{
+    html+=`<div class="hm-time">${t}</div>`;
+    days.forEach((d,di)=>{
+      const v=data[ti][di];
+      const opacity=v/9;
+      const color=v>6?'var(--teal)':v>3?'var(--amber)':'var(--slate)';
+      html+=`<div class="hm-cell" style="background:${v>6?`rgba(0,212,184,${opacity*0.9})`:v>3?`rgba(245,166,35,${opacity*0.9})`:`rgba(122,139,168,${opacity*0.5})`};color:${v>3?'var(--navy)':'var(--slate)'}" title="${t} ${d}: ${v} การปรึกษา">${v}</div>`;
+    });
+  });
+  return html+'</div>';
+}
+
+function execKpiPage(){
+  return `
+  <div class="page-header">
+    <h1>📈 KPI & รายงาน / KPIs & Reports</h1>
+    <p>ตัวชี้วัดผลการปฏิบัติงาน / Key Performance Indicators</p>
+  </div>
+  <div class="grid2 mb16">
+    <div class="card">
+      <div style="font-size:13px;font-weight:700;margin-bottom:6px;">1️⃣ Student Miss Rate</div>
+      <div style="font-size:11px;color:var(--slate);margin-bottom:16px;">จำนวนครั้งที่นักศึกษาไม่พบอาจารย์</div>
+      <div style="display:flex;align-items:center;gap:16px;">
+        <div style="font-family:var(--mono);font-size:36px;font-weight:700;color:var(--rose)">13%</div>
+        <div>
+          <div style="font-size:12px;color:var(--slate)">ลดลงจากเดือนก่อน</div>
+          <div style="color:var(--green);font-size:12px;font-weight:600">↓ 8 percentage points</div>
+          <div style="font-size:11px;color:var(--slate);margin-top:4px">เป้าหมาย / Target: &lt;10%</div>
+        </div>
+      </div>
+      <div style="margin-top:14px;"><canvas id="kpi1Chart" height="80"></canvas></div>
+    </div>
+    <div class="card">
+      <div style="font-size:13px;font-weight:700;margin-bottom:6px;">2️⃣ Office Hour Accuracy</div>
+      <div style="font-size:11px;color:var(--slate);margin-bottom:16px;">เปรียบเทียบเวลาจริงกับที่แจ้งไว้</div>
+      <div style="display:flex;align-items:center;gap:16px;">
+        <div style="font-family:var(--mono);font-size:36px;font-weight:700;color:var(--teal)">87%</div>
+        <div>
+          <div style="font-size:12px;color:var(--slate)">ความแม่นยำโดยรวม</div>
+          <div style="color:var(--green);font-size:12px;font-weight:600">↑ 12% from last month</div>
+          <div style="font-size:11px;color:var(--slate);margin-top:4px">เป้าหมาย / Target: &gt;90%</div>
+        </div>
+      </div>
+      <div style="margin-top:14px;"><canvas id="kpi2Chart" height="80"></canvas></div>
+    </div>
+    <div class="card">
+      <div style="font-size:13px;font-weight:700;margin-bottom:6px;">3️⃣ Consultation Volume</div>
+      <div style="font-size:11px;color:var(--slate);margin-bottom:16px;">จำนวนการปรึกษาต่อเดือน</div>
+      <canvas id="kpi3Chart" height="120"></canvas>
+    </div>
+    <div class="card">
+      <div style="font-size:13px;font-weight:700;margin-bottom:6px;">4️⃣ Admin Workload Reduction</div>
+      <div style="font-size:11px;color:var(--slate);margin-bottom:16px;">ประมาณการลดภาระงานเจ้าหน้าที่</div>
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;">
+        <div style="font-family:var(--mono);font-size:36px;font-weight:700;color:var(--green)">65%</div>
+        <div>
+          <div style="font-size:12px;color:var(--slate)">ลดการสอบถามซ้ำๆ</div>
+          <div style="color:var(--green);font-size:12px;font-weight:600">Manual inquiries reduced</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        ${[['สอบถามเวลาอาจารย์','ลดลง 80%','var(--green)'],['ติดตามสถานะนัดหมาย','ลดลง 70%','var(--teal)'],['รวบรวมข้อมูลรายงาน','ลดลง 45%','var(--amber)']].map(([k,v,c])=>`
+        <div class="flex justify-between items-center" style="font-size:12px">
+          <span style="color:var(--slate)">${k}</span>
+          <span style="color:${c};font-weight:600">${v}</span>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="flex justify-between items-center mb16">
+      <div style="font-size:13px;font-weight:700">📄 ดาวน์โหลดรายงาน / Export Reports</div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      ${[['📊 Monthly Summary','PDF'],['📋 Attendance Report','Excel'],['📈 KPI Dashboard','PDF'],['🗂️ Consultation Log','CSV']].map(([n,t])=>`
+      <button class="btn btn-outline btn-sm" onclick="showToast('📥 กำลังดาวน์โหลด ${n}...')">
+        ${n} <span class="tag">${t}</span>
+      </button>`).join('')}
+    </div>
+  </div>`;
+}
+
+function execPresencePage(){
+  return `
+  <div class="page-header">
+    <h1>🕐 รายงานการปฏิบัติงาน / Presence Report</h1>
+    <p>บันทึกการเข้า-ออกงานของอาจารย์ / Lecturer check-in and check-out records</p>
+  </div>
+  <div class="grid3 mb16">
+    <div class="stat-card">
+      <div class="label">เข้าตรงเวลา / On Time</div>
+      <div class="value" style="color:var(--green)">75%</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">ชั่วโมงเฉลี่ย / Avg Hours</div>
+      <div class="value" style="color:var(--teal)">7.2h</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">วันขาด / Absent Days</div>
+      <div class="value" style="color:var(--rose)">3</div>
+    </div>
+  </div>
+  <div class="card">
+    <div style="font-size:13px;font-weight:700;margin-bottom:14px;">📅 บันทึกการปฏิบัติงาน / Presence Log</div>
+    <table>
+      <thead><tr>
+        <th>อาจารย์</th><th>วันที่</th><th>เช็คอิน</th><th>เช็คเอ้าท์</th>
+        <th>ชั่วโมงจริง</th><th>ชั่วโมง OH</th><th>Accuracy</th>
+      </tr></thead>
+      <tbody>
+      ${lecturers.map(l=>{
+        const log = presenceLogs.find(p=>p.lecturerId===l.id)||{checkin:null,checkout:null,hours:0};
+        const ohHours = l.schedule.reduce((s,_)=>s+2,0);
+        const acc = log.hours>0?Math.min(100,Math.round(log.hours/ohHours*100)):0;
+        return `<tr>
+          <td><div class="flex items-center gap8">
+            <span>${l.emoji}</span>
+            <div><div style="font-size:12px;font-weight:600">${l.name}</div>
+            <div style="font-size:10px;color:var(--slate)">${l.office.split('/')[0]}</div></div>
+          </div></td>
+          <td style="font-family:var(--mono);font-size:11px">2026-03-10</td>
+          <td style="font-family:var(--mono);font-size:12px;color:var(--green)">${log.checkin||'–'}</td>
+          <td style="font-family:var(--mono);font-size:12px;color:var(--rose)">${log.checkout||'–'}</td>
+          <td style="font-family:var(--mono);font-weight:700;color:var(--white)">${log.hours>0?log.hours+'h':'–'}</td>
+          <td style="font-family:var(--mono);color:var(--slate)">${ohHours}h</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div style="flex:1;height:6px;background:var(--navy3);border-radius:3px;overflow:hidden">
+                <div style="width:${acc}%;height:100%;background:${acc>=80?'var(--teal)':acc>=50?'var(--amber)':'var(--rose)'};border-radius:3px"></div>
+              </div>
+              <span style="font-family:var(--mono);font-size:11px;color:${acc>=80?'var(--teal)':acc>=50?'var(--amber)':'var(--rose)'}">${acc}%</span>
+            </div>
+          </td>
+        </tr>`;}).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+// ══════════════════════════════════
+// CHARTS
+// ══════════════════════════════════
+function drawExecCharts(){
+  // Bar chart
+  const bc = document.getElementById('barChart');
+  if(bc){ new Chart(bc,{type:'bar',data:{
+    labels:lecturers.map(l=>l.name.split('.').pop().trim().split(' ')[0]),
+    datasets:[{label:'Consultations',data:lecturers.map(l=>l.visits),
+      backgroundColor:lecturers.map(l=>l.color+'99'),
+      borderColor:lecturers.map(l=>l.color),borderWidth:1,borderRadius:6}]},
+    options:{responsive:true,plugins:{legend:{display:false}},
+      scales:{x:{ticks:{color:'#7a8ba8',font:{size:11}},grid:{display:false}},
+        y:{ticks:{color:'#7a8ba8'},grid:{color:'rgba(255,255,255,.04)'}}}}}); }
+  // Radar chart
+  const rc = document.getElementById('radarChart');
+  if(rc){ new Chart(rc,{type:'radar',data:{
+    labels:lecturers.map(l=>l.name.split(' ')[0]),
+    datasets:[
+      {label:'Declared Hours',data:[6,5,6,5],borderColor:'#7a8ba8',backgroundColor:'rgba(122,139,168,.1)',pointBackgroundColor:'#7a8ba8'},
+      {label:'Actual Hours',data:[5.5,4.5,3,5],borderColor:'#00d4b8',backgroundColor:'rgba(0,212,184,.1)',pointBackgroundColor:'#00d4b8'}]},
+    options:{responsive:true,plugins:{legend:{labels:{color:'#c8d3e3',font:{size:11}}}},
+      scales:{r:{grid:{color:'rgba(255,255,255,.06)'},pointLabels:{color:'#c8d3e3',font:{size:11}},
+        ticks:{display:false},angleLines:{color:'rgba(255,255,255,.04)'}}}}}); }
+}
+
+function drawKpiCharts(){
+  const cfg=(id,data,colors)=>{
+    const el=document.getElementById(id); if(!el) return;
+    new Chart(el,{type:'line',data:{labels:['ม.ค.','ก.พ.','มี.ค.'],datasets:[{data,borderColor:colors[0],
+      backgroundColor:colors[0]+'22',fill:true,tension:.4,pointRadius:4,pointBackgroundColor:colors[0]}]},
+      options:{responsive:true,plugins:{legend:{display:false}},
+        scales:{x:{ticks:{color:'#7a8ba8',font:{size:10}},grid:{display:false}},
+          y:{ticks:{color:'#7a8ba8',font:{size:10}},grid:{color:'rgba(255,255,255,.04)'}}}}});};
+  cfg('kpi1Chart',[21,18,13],['#ff6b7a']);
+  cfg('kpi2Chart',[75,82,87],['#00d4b8']);
+  const el3=document.getElementById('kpi3Chart');
+  if(el3){ new Chart(el3,{type:'bar',data:{labels:['ม.ค.','ก.พ.','มี.ค.'],
+    datasets:[{data:[72,85,95],backgroundColor:'#a78bfa88',borderColor:'#a78bfa',borderWidth:1,borderRadius:4}]},
+    options:{responsive:true,plugins:{legend:{display:false}},
+      scales:{x:{ticks:{color:'#7a8ba8',font:{size:10}},grid:{display:false}},
+        y:{ticks:{color:'#7a8ba8',font:{size:10}},grid:{color:'rgba(255,255,255,.04)'}}}}}); }
+}
+
+// ══════════════════════════════════
+// QR MODAL
+// ══════════════════════════════════
+let currentQrId = null;
+function openQR(aptId){
+  currentQrId = aptId;
+  const apt = appointments.find(a=>a.id===aptId);
+  const lec = lecturers.find(l=>l.id===apt.lecturerId);
+  document.getElementById('qrLabel').innerHTML=`
+    <strong>${apt.studentName}</strong><br>
+    ${lec.name} · ${apt.date} ${apt.time}<br>
+    <span style="color:var(--slate);font-size:12px">${apt.topic}</span>`;
+  const qrBox=document.getElementById('qrBox');
+  qrBox.innerHTML='';
+  const qrData=`ICDI-APT-${aptId}-${apt.studentId}-${apt.date}`;
+  new QRCode(qrBox,{text:qrData,width:160,height:160,colorDark:'#00d4b8',colorLight:'#0f2044'});
+  const st=document.getElementById('qrStatus');
+  st.innerHTML=apt.checkedIn?`<span class="status available" style="margin:0 auto;display:inline-flex">✅ เช็คอินแล้ว / Checked in</span>`:'';
+  document.getElementById('qrCheckinBtn').style.display=apt.checkedIn?'none':'flex';
+  document.getElementById('qrModal').classList.add('open');
+}
+function confirmQR(){
+  const apt=appointments.find(a=>a.id===currentQrId);
+  if(apt){ apt.checkedIn=true; apt.status='confirmed'; }
+  showToast('✅ เช็คอินสำเร็จ! / Check-in confirmed!');
+  closeModal();
+  navigate(currentRole==='lecturer'?'lec-appointments':'stu-my-apts');
+}
+function closeModal(){ document.getElementById('qrModal').classList.remove('open'); }
+
+// ══════════════════════════════════
+// HELPERS
+// ══════════════════════════════════
+function statusLabel(s){
+  return {available:'🟢 Available',busy:'🟡 In Meeting',absent:'🔴 Not Available',
+    online:'🟣 Online',outside:'🟠 Outside'}[s]||s;
+}
+function aptStatusBadge(a){
+  const map={confirmed:['available','✅ Confirmed'],noshow:['absent','❌ No-show'],
+    pending:['busy','⏳ Pending']};
+  const [cls,label]=map[a.status]||['busy','–'];
+  return `<span class="status ${cls}">${label}</span>`;
+}
+function showToast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// Start clock loop
+setInterval(updateClock,1000);
+</script>
+</body>
+</html>
